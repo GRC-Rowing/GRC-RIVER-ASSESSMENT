@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a44">
+<title>GRC River Assessment</title>
+<style>
+:root{
+  --navy:#0f2a44; --navy2:#1c4468; --ink:#14212e; --muted:#5b6b7a; --line:#d9e1e8;
+  --bg:#f3f6f9; --card:#ffffff; --sel:#1c4468;
+  --ok:#1e7d45; --okbg:#e3f4ea; --c:#a35f00; --cbg:#fff1d6; --no:#b3261e; --nobg:#fde4e1;
+}
+@media (prefers-color-scheme: dark){
+  :root{--ink:#e6edf3;--muted:#9aabbb;--line:#2c3a48;--bg:#0d1620;--card:#15212d;--sel:#5d9bd5;
+  --okbg:#123322;--cbg:#3a2a0c;--nobg:#3d1512;--ok:#5fd08e;--c:#f2b04a;--no:#ff8a80}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--navy);color:#fff;padding:18px 16px 0;padding-top:max(18px,env(safe-area-inset-top))}
+header .wrap{max-width:720px;margin:0 auto}
+h1{margin:0;font-size:22px;letter-spacing:.2px}
+.sub{margin:2px 0 12px;font-size:13px;opacity:.8}
+nav{display:flex;gap:4px}
+nav button{flex:1;white-space:nowrap;appearance:none;border:0;background:transparent;color:#cfe0ef;font:600 15px/1 inherit;padding:12px 8px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected="true"]{color:#fff;border-bottom-color:#fff}
+main{max-width:720px;margin:0 auto;padding:14px 14px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 4px}
+.hint{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.seg{display:grid;gap:6px}
+.seg.c2{grid-template-columns:1fr 1fr}.seg.c3{grid-template-columns:repeat(3,1fr)}.seg.c5{grid-template-columns:repeat(5,1fr)}
+.seg button{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 4px;font:600 14px/1.15 inherit;cursor:pointer;min-height:46px}
+.seg button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.seg button[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);color:#fff}
+.seg button[aria-pressed="true"] small{color:#dde9f5}
+@media (max-width:420px){.seg.c5{grid-template-columns:repeat(3,1fr)}}
+.compass{display:block;width:100%;max-width:300px;margin:0 auto;touch-action:manipulation}
+.compass .w{cursor:pointer}
+.compass .w path{fill:var(--card);stroke:var(--line);stroke-width:1.5;transition:fill .15s}
+.compass .w text{fill:var(--ink);font:700 15px sans-serif;pointer-events:none}
+.compass .w:hover path{fill:var(--bg)}
+.compass .w.on path{fill:var(--sel);stroke:var(--sel)}
+.compass .w.on text{fill:#fff}
+.compass .w:focus{outline:none}.compass .w:focus-visible path{stroke:var(--sel);stroke-width:3}
+.compass .hub{fill:var(--bg);stroke:var(--line)}
+.compass .hubt{fill:var(--muted);font:600 11px sans-serif}
+.compass .hubv{fill:var(--ink);font:800 20px sans-serif}
+#result{border-radius:14px;padding:16px;margin-bottom:12px;border:2px solid var(--line);background:var(--card)}
+#result .big{font-size:28px;font-weight:800;margin:0;line-height:1.1}
+#result .what{margin:6px 0 0;font-size:14px;color:var(--muted)}
+#result ul{margin:8px 0 0;padding-left:20px;font-size:14px}
+#result.ok{background:var(--okbg);border-color:var(--ok)}#result.ok .big{color:var(--ok)}
+#result.c{background:var(--cbg);border-color:var(--c)}#result.c .big{color:var(--c)}
+#result.no{background:var(--nobg);border-color:var(--no)}#result.no .big{color:var(--no)}
+.sticky{position:sticky;top:0;z-index:5}
+table.m{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px;table-layout:fixed}
+table.m th{font-weight:600;color:var(--muted);padding:4px 2px;text-align:center;vertical-align:bottom}
+table.m th.r{text-align:left;width:22%}
+table.m td{text-align:center;border-radius:6px;padding:8px 2px;font-weight:700;cursor:pointer;border:2px solid transparent}
+td.o{background:var(--okbg);color:var(--ok)}td.c{background:var(--cbg);color:var(--c)}td.n{background:var(--nobg);color:var(--no)}
+td.here{border-color:var(--ink)!important}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--b)}
+.ra{display:block;text-align:center;text-decoration:none;background:var(--navy);color:#fff;font-weight:700;padding:15px;border-radius:12px;font-size:16px}
+.ra small{display:block;font-weight:400;opacity:.85;font-size:12.5px;margin-top:3px}
+@media (prefers-color-scheme: dark){.ra{background:#24527d}}
+.terms ol{padding-left:20px;margin:0}.terms li{margin:0 0 12px}
+.linkish{appearance:none;border:0;background:none;color:var(--sel);font:inherit;text-decoration:underline;padding:0;cursor:pointer}
+footer{max-width:720px;margin:0 auto;padding:0 14px 28px;padding-bottom:max(28px,env(safe-area-inset-bottom));font-size:12.5px;color:var(--muted)}
+footer p{margin:10px 2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>GRC River Assessment</h1>
+  <p class="sub">Corrib rowing conditions guide</p>
+  <nav role="tablist">
+    <button role="tab" id="t-check" aria-selected="true" aria-controls="p-check">River check</button>
+    <button role="tab" id="t-terms" aria-selected="false" aria-controls="p-terms">T&amp;Cs</button>
+    <button role="tab" id="t-ra" aria-selected="false" aria-controls="p-ra">Risk Assessment</button>
+  </nav>
+</div></header>
+
+<main>
+<section id="p-check" role="tabpanel">
+  <div class="card">
+    <h2>1. Wind direction</h2>
+    <p class="hint">Where the wind is blowing <b>from</b>. Tap the compass.</p>
+    <svg class="compass" id="compass" viewBox="0 0 300 300" role="group" aria-label="Wind direction"></svg>
+  </div>
+
+  <div class="card">
+    <h2>2. Wind speed</h2>
+    <p class="hint">Average speed in km/h. This does <b>not</b> include gusts. Check the gust forecast separately and take it into account.</p>
+    <div class="seg c5" id="speed"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. River flow</h2>
+    <p class="hint">Number of gates open.</p>
+    <div class="seg c3" id="gates"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Boat</h2>
+    <div class="seg c2" id="boat"></div>
+  </div>
+
+  <div class="card">
+    <h2>5. Crew level</h2>
+    <p class="hint">Beginner = less than 2 years regular rowing, and must wear an approved Personal Floatation Device.</p>
+    <div class="seg c2" id="level"></div>
+  </div>
+
+  <div id="result" aria-live="polite" style="scroll-margin-top:12px"></div>
+
+</section>
+
+<section id="p-terms" role="tabpanel" hidden>
+  <div class="card terms">
+    <h2 style="margin-bottom:12px">Terms &amp; Conditions</h2>
+    <ol>
+      <li>This is a guide only and is to be used only as a guide. Results can be overruled at any time by the GRC Captain or a Representative.</li>
+      <li>This is not a substitute for the GRC Water Activity Risk Assessment. They should be used together.</li>
+      <li><b>Beginner athlete</b> = less than 2 years regular rowing, and wearing an approved Personal Floatation Device.</li>
+      <li><b>Wind speed</b> is in kilometres per hour. This does NOT include gusts. Gust forecasts must be evaluated separately and taken into account.</li>
+      <li><b>"With caution"</b> advice can include an experienced, above-average cox; an extra safety launch or personnel; and boats travelling together in groups of more than one. <b>Coach to be consulted before final decision.</b></li>
+    </ol>
+  </div>
+  <p style="text-align:center"><button class="linkish" id="back">Back to river check</button></p>
+</section>
+
+<section id="p-ra" role="tabpanel" hidden>
+  <div class="card">
+    <h2>GRC Pre Water Risk Assessment</h2>
+    <p class="hint" style="font-size:14px;margin-bottom:14px">Complete this before every outing. The river check is a guide only and is not a substitute for the risk assessment. Use them together.</p>
+    <a class="ra" href="https://docs.google.com/forms/d/e/1FAIpQLSdCdM7KOD5L5cnphGLzCDzFMx2MZ_HTVptEtJVprZzMCUwykA/viewform">Open the Risk Assessment form<small>Opens the Google Form</small></a>
+  </div>
+  <p style="text-align:center"><button class="linkish" id="back2">Back to river check</button></p>
+</section>
+</main>
+
+<footer>
+  <p>A guide only. The GRC Captain or a Representative can overrule any result. Use together with the GRC Water Activity Risk Assessment. <button class="linkish" id="tlink">Read the T&amp;Cs</button></p>
+  <p><b>Official version:</b> Corrib Rowing Conditions Recommendations Ver 5 · Dec 2026. Only trust this app from the official club link.</p>
+</footer>
+
+<script>
+var DATA={"N": "oooooooocoooncccnnnnoooocooonoconcncnnnnnoconoconcnonnnnnnnn", "NE": "oooooooonoconcncnnnnoooonoconononcncnnnnnoconononcnonnnnnnnn", "E": "oooooooonoconcncnnnnoooonoconononcncnnnnnoconononcnonnnnnnnn", "SE": "oooooooocoooncccnnnnoooonoconcncncncnnnnnoconononcnonnnnnnnn", "S": "oooooooocoooncccnnnnoooonooonoconcncnnnnnoconoconcnonnnnnnnn", "SW": "oooooooocoooncccnnnnoooocooonoconcncnnnnnoconoconcnonnnnnnnn", "W": "oooooooocoooncccnnnnoooocooonoconcncnnnnnoconoconcnonnnnnnnn", "NW": "oooooooocoooncccnnnnoooocooonoconcncnnnnnoconoconcnonnnnnnnn"};
+var DIRS=["N","NE","E","SE","S","SW","W","NW"];
+var DNAME={N:"North",NE:"North East",E:"East",SE:"South East",S:"South",SW:"South West",W:"West",NW:"North West"};
+var SPEED=[["0–10","km/h"],["10–20","km/h"],["20–30","km/h"],["30–40","km/h"],["40+","km/h"]];
+var GATES=[["Up to 6","gates"],["7–9","gates"],["10+","gates"]];
+var BOAT=[["1x, 2x, 2-","Singles & pairs"],["4, 4x, 8+","Fours & eights"]];
+var LEVEL=[["Beginner","Under 2 years"],["Experienced","2+ years"]];
+var st={d:null,s:null,g:null,b:null,l:null};
+try{var h=decodeURIComponent(location.hash.slice(1)).split(",");if(h.length===5){var p=h.map(function(x){return x===""?null:x});st.d=DIRS.indexOf(p[0])>=0?p[0]:null;["s","g","b","l"].forEach(function(k,i){var n=parseInt(p[i+1],10);st[k]=isNaN(n)?null:n;});}}catch(e){}
+
+function look(d,g,s,b,l){return DATA[d].charAt(g*20+s*4+b*2+l);}
+
+/* compass */
+(function(){
+  var svg=document.getElementById("compass"),ns="http://www.w3.org/2000/svg",cx=150,cy=150,R=145,r=52;
+  function pt(a,rad){a=(a-90)*Math.PI/180;return [cx+rad*Math.cos(a),cy+rad*Math.sin(a)];}
+  DIRS.forEach(function(d,i){
+    var a0=i*45-22.5,a1=i*45+22.5,p1=pt(a0,R),p2=pt(a1,R),p3=pt(a1,r),p4=pt(a0,r),t=pt(i*45,(R+r)/2);
+    var g=document.createElementNS(ns,"g");g.setAttribute("class","w");g.setAttribute("tabindex","0");g.setAttribute("role","button");g.setAttribute("aria-label",DNAME[d]);g.dataset.d=d;
+    var path=document.createElementNS(ns,"path");
+    path.setAttribute("d","M"+p1+" A"+R+" "+R+" 0 0 1 "+p2+" L"+p3+" A"+r+" "+r+" 0 0 0 "+p4+"Z");
+    var tx=document.createElementNS(ns,"text");tx.setAttribute("x",t[0]);tx.setAttribute("y",t[1]+5);tx.setAttribute("text-anchor","middle");tx.textContent=d;
+    g.appendChild(path);g.appendChild(tx);svg.appendChild(g);
+    function pick(){st.d=d;render();}
+    g.addEventListener("click",pick);
+    g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+  });
+  var c=document.createElementNS(ns,"circle");c.setAttribute("cx",cx);c.setAttribute("cy",cy);c.setAttribute("r",r-4);c.setAttribute("class","hub");svg.appendChild(c);
+  var t1=document.createElementNS(ns,"text");t1.setAttribute("x",cx);t1.setAttribute("y",cy-8);t1.setAttribute("text-anchor","middle");t1.setAttribute("class","hubt");t1.textContent="WIND FROM";svg.appendChild(t1);
+  var t2=document.createElementNS(ns,"text");t2.setAttribute("x",cx);t2.setAttribute("y",cy+16);t2.setAttribute("text-anchor","middle");t2.setAttribute("class","hubv");t2.id="hubv";t2.textContent="–";svg.appendChild(t2);
+})();
+
+function seg(id,key,opts){
+  var el=document.getElementById(id);
+  opts.forEach(function(o,i){
+    var b=document.createElement("button");b.type="button";b.innerHTML=o[0]+"<small>"+o[1]+"</small>";
+    b.addEventListener("click",function(){st[key]=i;render();});el.appendChild(b);
+  });
+}
+seg("speed","s",SPEED);seg("gates","g",GATES);seg("boat","b",BOAT);seg("level","l",LEVEL);
+
+var CAUTION='<ul><li>Experienced, above-average cox</li><li>Extra safety launch or personnel</li><li>Boats travelling together in groups of more than one</li><li>Refer to coach</li></ul>';
+
+function render(){
+  document.querySelectorAll("#compass .w").forEach(function(g){g.classList.toggle("on",g.dataset.d===st.d);});
+  document.getElementById("hubv").textContent=st.d||"–";
+  [["speed","s"],["gates","g"],["boat","b"],["level","l"]].forEach(function(x){
+    document.querySelectorAll("#"+x[0]+" button").forEach(function(b,i){b.setAttribute("aria-pressed",st[x[1]]===i?"true":"false");});
+  });
+  var res=document.getElementById("result"),need=[];
+  if(!st.d)need.push("wind direction");if(st.s===null)need.push("wind speed");if(st.g===null)need.push("river flow");if(st.b===null)need.push("boat");if(st.l===null)need.push("crew level");
+  if(need.length){
+    res.className="";
+    res.innerHTML='<p class="big" style="font-size:20px">Set the conditions</p><p class="what">Still to choose: '+need.join(", ")+'.</p>';
+  }else{
+    var v=look(st.d,st.g,st.s,st.b,st.l);
+    var what=DNAME[st.d]+" wind · "+SPEED[st.s][0]+" km/h · "+GATES[st.g][0]+" gates · "+BOAT[st.b][0]+" · "+LEVEL[st.l][0];
+    if(v==="o"){res.className="ok";res.innerHTML='<p class="big">OK to go</p><p class="what">'+what+'</p>';}
+    else if(v==="c"){res.className="c";res.innerHTML='<p class="big">Go with caution</p><p class="what">'+what+'</p><p style="margin:8px 0 0;font-size:14px">For example:</p>'+CAUTION;}
+    else{res.className="no";res.innerHTML='<p class="big">No – do not go out</p><p class="what">'+what+'</p>';}
+    res.innerHTML+='<p class="what" style="font-size:12px">Guide only. Check gusts, complete the <button class=\"linkish\" onclick=\"tab(\'ra\')\">risk assessment</button>, and the Captain can overrule.</p>';
+  }
+}
+
+function tab(which){
+  ["check","terms","ra"].forEach(function(k){
+    document.getElementById("p-"+k).hidden=(k!==which);
+    document.getElementById("t-"+k).setAttribute("aria-selected",k===which);
+  });
+  window.scrollTo(0,0);
+}
+document.getElementById("t-ra").onclick=function(){tab("ra")};
+document.getElementById("back2").onclick=function(){tab("check")};
+document.getElementById("t-check").onclick=function(){tab("check")};
+document.getElementById("t-terms").onclick=function(){tab("terms")};
+document.getElementById("tlink").onclick=function(){tab("terms")};
+document.getElementById("back").onclick=function(){tab("check")};
+render();
+</script>
+</body>
+</html>
